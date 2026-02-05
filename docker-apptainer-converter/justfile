@@ -85,3 +85,72 @@ clean-all: clean
     @echo "Removing converter Docker image..."
     -docker rmi amii-tools-apptainer-converter
     @echo "Done!"
+
+# Run tests to verify the converter works correctly
+# Uses busybox (~1.5MB) as a minimal test image
+test: _ensure-data-dir _build-converter
+    #!/usr/bin/env bash
+    set -euo pipefail
+    
+    echo "=================================================="
+    echo "Running Docker to Apptainer Converter Tests"
+    echo "=================================================="
+    echo ""
+    
+    TEST_IMAGE="busybox:latest"
+    EXPECTED_OUTPUT="./data/busybox_latest.sif"
+    
+    # Clean any previous test artifacts
+    rm -f ./data/busybox_latest.tar ./data/busybox_latest.sif
+    
+    echo "[TEST] Converting minimal test image: $TEST_IMAGE"
+    echo ""
+    
+    # Pull the test image
+    echo "[1/5] Pulling test image..."
+    docker pull --platform linux/amd64 "$TEST_IMAGE"
+    
+    # Save to tar
+    echo "[2/5] Saving to tar archive..."
+    docker save -o "./data/busybox_latest.tar" "$TEST_IMAGE"
+    
+    # Verify tar was created
+    if [[ ! -f "./data/busybox_latest.tar" ]]; then
+        echo "❌ FAILED: Tar file was not created"
+        exit 1
+    fi
+    echo "       ✓ Tar file created successfully"
+    
+    # Convert to sif
+    echo "[3/5] Converting to .sif format..."
+    docker run --rm --privileged --platform linux/amd64 \
+        -v "$(pwd)/data:/data" \
+        amii-tools-apptainer-converter \
+        /bin/bash -c "apptainer build /data/busybox_latest.sif docker-archive:///data/busybox_latest.tar"
+    
+    # Verify sif was created
+    echo "[4/5] Verifying .sif file was created..."
+    if [[ ! -f "$EXPECTED_OUTPUT" ]]; then
+        echo "❌ FAILED: SIF file was not created at $EXPECTED_OUTPUT"
+        exit 1
+    fi
+    echo "       ✓ SIF file created successfully"
+    
+    # Verify sif file is valid (check it's not empty and has reasonable size)
+    echo "[5/5] Validating .sif file..."
+    SIF_SIZE=$(stat -f%z "$EXPECTED_OUTPUT" 2>/dev/null || stat -c%s "$EXPECTED_OUTPUT" 2>/dev/null)
+    if [[ "$SIF_SIZE" -lt 100000 ]]; then
+        echo "❌ FAILED: SIF file seems too small (${SIF_SIZE} bytes)"
+        exit 1
+    fi
+    echo "       ✓ SIF file size: ${SIF_SIZE} bytes"
+    
+    # Clean up test artifacts
+    echo ""
+    echo "Cleaning up test artifacts..."
+    rm -f ./data/busybox_latest.tar ./data/busybox_latest.sif
+    
+    echo ""
+    echo "=================================================="
+    echo "✅ All tests passed!"
+    echo "=================================================="
