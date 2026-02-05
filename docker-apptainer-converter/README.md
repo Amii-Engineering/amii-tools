@@ -137,6 +137,16 @@ just clean
 just clean-all
 ```
 
+## Testing
+
+Run the test suite to verify everything is working correctly:
+
+```bash
+just test
+```
+
+This pulls a minimal `busybox` image (~1.5MB), converts it to `.sif`, and verifies the output.
+
 ## Troubleshooting
 
 ### Permission Issues

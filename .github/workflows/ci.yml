@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-docker-apptainer-converter:
+    name: Test Docker to Apptainer Converter
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Install just
+        uses: extractions/setup-just@v2
+
+      - name: Run converter tests
+        working-directory: docker-apptainer-converter
+        run: just test
