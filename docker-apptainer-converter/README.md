@@ -1,5 +1,10 @@
 # Docker to Apptainer Converter Tool
 
+[![CI](https://github.com/Amii-Engineering/amii-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/Amii-Engineering/amii-tools/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/Amii-Engineering/amii-tools)](https://github.com/Amii-Engineering/amii-tools/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Docs](https://img.shields.io/badge/docs-docs.engineering.amii.ca-blue)](https://docs.engineering.amii.ca)
+
 A simple one-command tool to convert Docker images to Apptainer `.sif` files using a containerized workflow, even on Mac OS or Windows where Apptainer is not available. No need to install Apptainer on your local machine!
 
 ## Overview
