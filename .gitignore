@@ -1,4 +1,4 @@
-data
+docker-apptainer-converter/data
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

@@ -1,0 +1,87 @@
+# Amii Tools - Docker to Apptainer Converter
+# A tool to convert Docker images to Apptainer .sif files
+
+# Default recipe to show help
+default:
+    @just --list
+
+# Ensure the data directory exists
+_ensure-data-dir:
+    @mkdir -p ./data
+
+# Build the conversion container with Apptainer installed
+# Note: Must build for linux/amd64 as Apptainer only provides amd64 deb packages
+_build-converter:
+    @echo "Building Apptainer conversion container (linux/amd64)..."
+    docker build --platform linux/amd64 -t amii-tools-apptainer-converter .
+
+# Convert a Docker image to an Apptainer .sif file
+# Accepts any valid Docker image reference:
+#   - Local image: my-image:latest
+#   - Docker Hub: python:3.11-slim or docker.io/library/python:3.11-slim
+#   - GitHub Container Registry: ghcr.io/org/image:tag
+#   - Any other registry: registry.example.com/image:tag
+# Usage: just convert python:3.11-slim
+# Usage: just convert ghcr.io/mila-iqia/milabench:cuda-nightly
+convert image: _ensure-data-dir _build-converter
+    #!/usr/bin/env bash
+    set -euo pipefail
+    
+    docker_ref="{{image}}"
+    
+    # Generate a safe filename from the image reference
+    # e.g., ghcr.io/mila-iqia/milabench:cuda-nightly -> mila-iqia_milabench_cuda-nightly
+    # e.g., python:3.11-slim -> python_3.11-slim
+    image_name=$(echo "$docker_ref" | sed 's|^[^/]*\.[^/]*/||' | sed 's|/|_|g' | sed 's|:|_|g')
+    
+    echo "=================================================="
+    echo "Converting Docker image to Apptainer .sif"
+    echo "=================================================="
+    echo "Image: $docker_ref"
+    echo "Output: ./data/${image_name}.sif"
+    echo ""
+    
+    # Check if image exists locally, if not try to pull it
+    if docker image inspect "$docker_ref" &> /dev/null; then
+        echo "[1/4] Image found in local Docker cache"
+    else
+        echo "[1/4] Image not found locally, pulling from registry..."
+        docker pull --platform linux/amd64 "$docker_ref"
+    fi
+    
+    # Save the Docker image to a tar file
+    echo "[2/4] Saving Docker image to tar archive..."
+    docker save -o "./data/${image_name}.tar" "$docker_ref"
+    echo "       Saved to ./data/${image_name}.tar"
+    
+    # Run the conversion container
+    echo "[3/4] Starting conversion container..."
+    echo "[4/4] Converting tar to .sif (this may take a while)..."
+    
+    docker run --rm --privileged --platform linux/amd64 \
+        -v "$(pwd)/data:/data" \
+        amii-tools-apptainer-converter \
+        /bin/bash -c "apptainer build /data/${image_name}.sif docker-archive:///data/${image_name}.tar"
+    
+    echo ""
+    echo "=================================================="
+    echo "Conversion complete!"
+    echo "=================================================="
+    echo "Output file: ./data/${image_name}.sif"
+    echo ""
+    echo "You can now use this .sif file with Apptainer:"
+    echo "  apptainer exec ./data/${image_name}.sif <command>"
+    echo "  apptainer shell ./data/${image_name}.sif"
+    echo "  apptainer run ./data/${image_name}.sif"
+
+# Clean up the data directory (removes .tar and .sif files)
+clean:
+    @echo "Cleaning up data directory..."
+    rm -rf ./data/*.tar ./data/*.sif
+    @echo "Done!"
+
+# Remove the converter Docker image and clean data
+clean-all: clean
+    @echo "Removing converter Docker image..."
+    -docker rmi amii-tools-apptainer-converter
+    @echo "Done!"
