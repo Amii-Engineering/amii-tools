@@ -58,7 +58,7 @@ For detailed usage instructions, see the [tool's README](./docker-apptainer-conv
 
 ## 🤝 Contributing
 
-We welcome contributions! If you have a tool that would benefit the HPC or cloud computing community, please consider submitting a pull request.
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to set up your development environment and submit changes.
 
 ## 📄 License
 
