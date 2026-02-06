@@ -1,5 +1,10 @@
 # Amii Tools
 
+[![CI](https://github.com/Amii-Engineering/amii-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/Amii-Engineering/amii-tools/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/Amii-Engineering/amii-tools)](https://github.com/Amii-Engineering/amii-tools/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Docs](https://img.shields.io/badge/docs-docs.engineering.amii.ca-blue)](https://docs.engineering.amii.ca)
+
 A collection of open-source tools from [Amii](https://www.amii.ca/) to help researchers and developers work more efficiently with high-performance computing (HPC) and cloud resources.
 
 ---
@@ -53,7 +58,7 @@ For detailed usage instructions, see the [tool's README](./docker-apptainer-conv
 
 ## 🤝 Contributing
 
-We welcome contributions! If you have a tool that would benefit the HPC or cloud computing community, please consider submitting a pull request.
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to set up your development environment and submit changes.
 
 ## 📄 License
 
